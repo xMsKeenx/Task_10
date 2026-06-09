@@ -1,0 +1,25 @@
+## Target dotnet compilation artifacts
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+Generated Files/
+
+## JetBrains Rider local workspace settings
+.idea/
+*.sln.iml
+
+## Visual Studio local user settings
+.vs/
+*.user
+*.userosscache
+*.suo
+
+## Operating system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

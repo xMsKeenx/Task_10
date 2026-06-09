@@ -1,0 +1,19 @@
+﻿@if (IsLoading)
+{
+    <div class="d-flex align-items-center my-4">
+        <div class="spinner-border text-primary me-3" role="status"></div>
+        <span><strong>Loading data from API...</strong></span>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] 
+    public bool IsLoading { get; set; }
+
+    [Parameter] 
+    public RenderFragment? ChildContent { get; set; }
+}

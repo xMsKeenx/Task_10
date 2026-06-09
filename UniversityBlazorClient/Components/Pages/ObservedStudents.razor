@@ -1,0 +1,61 @@
+﻿@page "/observed"
+@rendermode InteractiveServer
+@inject StateContainer State
+
+<div class="mb-4">
+    <h2>Monitored Students Registry</h2>
+    <p class="text-muted">This list is managed via a shared memory state container service.</p>
+</div>
+
+@if (State.ObservedStudents.Count == 0)
+{
+    <div class="alert alert-warning shadow-sm">
+        <i class="bi bi-info-circle-fill me-2"></i> No students are currently marked for observation.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var student in State.ObservedStudents)
+        {
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card border-warning shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">@student.IndexNumber</span>
+                        <span class="badge bg-dark text-white">Semester @student.Semester</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@student.FirstName @student.LastName</h5>
+                        <p class="card-text text-muted mb-3">@student.Email</p>
+                        
+                        <div class="d-flex justify-content-between">
+                            <NavLink class="btn btn-outline-primary btn-sm" href="@($"/students/{student.Id}")">
+                                Details Profile
+                            </NavLink>
+                            <button class="btn btn-danger btn-sm" @onclick="() => Remove(student.Id)">
+                                Stop Tracking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        State.OnChange += StateHasChanged;
+    }
+
+    private void Remove(int id)
+    {
+        State.RemoveObserved(id);
+    }
+
+    public void Dispose()
+    {
+        State.OnChange -= StateHasChanged;
+    }
+}

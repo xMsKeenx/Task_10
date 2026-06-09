@@ -1,0 +1,102 @@
+﻿@page "/students"
+@rendermode InteractiveServer
+@inject StudentsApiClient ApiClient
+@inject StateContainer State
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Student Management Panel</h2>
+    <NavLink class="btn btn-success" href="students/create">
+        <i class="bi bi-person-plus-fill"></i> Add New Student
+    </NavLink>
+</div>
+
+<ApiError Message="@errorMessage" />
+
+<LoadingPanel IsLoading="@isLoading">
+    @if (studentsList is not null && studentsList.Count > 0)
+    {
+        <DataTable TItem="StudentDto" Items="@studentsList">
+            <TableHeader>
+                <th>Index Number</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Current Semester</th>
+                <th class="text-center">Monitoring Status</th>
+                <th class="text-end">Actions</th>
+            </TableHeader>
+            <RowTemplate Context="student">
+                <td><span class="badge bg-secondary">@student.IndexNumber</span></td>
+                <td><strong>@student.LastName</strong>, @student.FirstName</td>
+                <td><a href="mailto:@student.Email">@student.Email</a></td>
+                <td>Semester @student.Semester</td>
+                <td class="text-center">
+                    @if (State.IsObserved(student.Id))
+                    {
+                        <span class="badge bg-warning text-dark"><i class="bi bi-eye-fill"></i> Observed</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted"><i class="bi bi-eye-slash"></i> Standard</span>
+                    }
+                </td>
+                <td class="text-end">
+                    <div class="btn-group" role="group">
+                        @if (State.IsObserved(student.Id))
+                        {
+                            <button class="btn btn-outline-danger btn-sm" @onclick="() => ToggleObservation(student)">
+                                Remove Observation
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-warning btn-sm text-dark" @onclick="() => ToggleObservation(student)">
+                                Mark Observed
+                            </button>
+                        }
+                        <NavLink class="btn btn-primary btn-sm" href="@($"/students/{student.Id}")">
+                            View Details
+                        </NavLink>
+                    </div>
+                </td>
+            </RowTemplate>
+        </DataTable>
+    }
+    else if (studentsList is not null)
+    {
+        <div class="alert alert-info">No student records found in the database system.</div>
+    }
+</LoadingPanel>
+
+@code {
+    private List<StudentDto>? studentsList;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            studentsList = await ApiClient.GetStudentsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleObservation(StudentDto student)
+    {
+        if (State.IsObserved(student.Id))
+        {
+            State.RemoveObserved(student.Id);
+        }
+        else
+        {
+            State.AddObserved(student);
+        }
+    }
+}
